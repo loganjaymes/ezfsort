@@ -1,10 +1,12 @@
 package main
 
 import (
+	"fmt"
 	"os"
  	"log"
 	"io/fs"
 	"path/filepath"
+	"flag"
 )
 
 // Overkill idea, just to touch multithreading: have individual threads work based on extension (fe. one thread for .png, .jpg, .pdf, etc)
@@ -61,6 +63,26 @@ func sortFiles() {
 	}
 }
 
+type arrFlags []string
+
+func (i *arrFlags) String() string {
+	return ""
+}
+
+func (s *arrFlags) Set(value string) error {
+	*s = append(*s, value)
+	return nil
+}
+
 func main() {
+	var flags arrFlags
+	flag.Var(&flags, "ext", "List of extensions to be sorted.")
+	flag.Parse()
+
+	fmt.Println("Flags:", flags)
+
+	os.Exit(3)
+
+
 	sortFiles()
 }
