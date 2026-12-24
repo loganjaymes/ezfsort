@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
  	"log"
-	"io/fs"
 	"path/filepath"
 	"flag"
 	"strings"
@@ -37,16 +36,17 @@ func makeDirs(fexts []string) {
 func findFiles(ext string) []string {
  	res := make([]string, 0)
  
-	filepath.WalkDir("./", func(s string, d fs.DirEntry, e error) error {
-		if e != nil { return e }
+	entries, err := os.ReadDir("./")
+	if err != nil {
+		return res
+	}
+
+	for _, d := range entries {
 		if filepath.Ext(d.Name()) == ext {
 			parts := strings.Split(d.Name(), "/")
-			
-			res = append(res, parts[len(parts)-1])
+			res = append(res, parts[len(parts) - 1])
 		}
-
-		return nil
-	})
+	}
 
 	return res
 }
@@ -68,8 +68,8 @@ func sortFiles(ext []string) {
 
 		for _, f := range farr {
 			log.Println(f)
-			e := os.Rename(f, filepath.Join(newdir, f))
-			if e != nil {
+			err := os.Rename(f, filepath.Join(newdir, f))
+			if err != nil {
 				log.Fatal(e)
 			}
 		}
