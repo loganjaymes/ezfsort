@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 )
 
-// Basic test: Open directory, list files, sort by extension
 // Overkill idea, just to touch multithreading: have individual threads work based on extension (fe. one thread for .png, .jpg, .pdf, etc)
 // CLI, potentially: 1. on startup, print "I am in the ___ directory!" 2. optional commands for sorting only specified file types. Variable argument list
 // **IMPORTANT** Ensure that, when built as executable, it's portable
