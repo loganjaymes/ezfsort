@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	// "os"
+	"os"
  	// "log"
 	"io/fs"
 	"path/filepath"
@@ -13,10 +13,24 @@ import (
 // CLI, potentially: 1. on startup, print "I am in the ___ directory!" 2. optional commands for sorting only specified file types. Variable argument list
 // **IMPORTANT** Ensure that, when built as executable, it's portable
 
+func makeDirs(ftypes []string) {
+	for _, t := range ftypes {
+		newpath := filepath.Join("fsort", t[1:])
+		err := os.MkdirAll(newpath, os.ModePerm)
+
+		if err != nil {
+			fmt.Println("**ERROR**: Could not create directory", newpath)
+		}
+
+		fmt.Println("Successfully created directory", newpath)
+	}
+}
+
 func parseDir() {
 	dir := make(map[string][]string)
 
-	ext := [3]string{".pdf", ".png", ".jpg"}
+	ext := []string{".pdf", ".png", ".jpg"} // slice despite fixed length since CLI will come later
+	makeDirs(ext)
 
  	for _, e := range ext {
 		// init map, sort by extension
