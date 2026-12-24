@@ -2,8 +2,10 @@ package main
 
 import (
 	"fmt"
-	"os"
-	"log"
+	// "os"
+ 	// "log"
+	"io/fs"
+	"path/filepath"
 )
 
 // Basic test: Open directory, list files, sort by extension
@@ -11,31 +13,39 @@ import (
 // CLI, potentially: 1. on startup, print "I am in the ___ directory!" 2. optional commands for sorting only specified file types. Variable argument list
 // **IMPORTANT** Ensure that, when built as executable, it's portable
 
-func getDir() {
+func parseDir() {
 	dir := make(map[string][]string)
-	
-	// change back to ./ after building
-	entries, err := os.ReadDir("./testfiles")
 
-	if err != nil {
-		log.Fatal(err)
-	}
+	ext := [3]string{".pdf", ".png", ".jpg"}
 
- 	for _, e := range entries {
+ 	for _, e := range ext {
 		// init map, sort by extension
 		/*
-		logic:
-		read entry
-		parse string (anything past '.' = extension, for now. GO might have a native way of checking file extension)
-		if first time ? make map key and add : add to existing slice
-		cont
+		CLI: know what extensions exist
+		for extension in ext_list:
+			map[extension] = findType(extension)
 		*/
+		dir[e] = findFiles(e)
  	}
-
+	
 	fmt.Println(dir)
+}
 
+func findFiles(ext string) []string {
+ 	res := make([]string, 0)
+ 
+	filepath.WalkDir("./testfiles", func(s string, d fs.DirEntry, e error) error {
+		if e != nil { return e }
+		if filepath.Ext(d.Name()) == ext {
+			res = append(res, s)
+		}
+
+		return nil
+	})
+
+	return res
 }
 
 func main() {
-	getDir()
+	parseDir()
 }
