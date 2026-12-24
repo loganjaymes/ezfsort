@@ -1,9 +1,8 @@
 package main
 
 import (
-	"fmt"
 	"os"
- 	// "log"
+ 	"log"
 	"io/fs"
 	"path/filepath"
 )
@@ -13,42 +12,21 @@ import (
 // CLI, potentially: 1. on startup, print "I am in the ___ directory!" 2. optional commands for sorting only specified file types. Variable argument list
 // **IMPORTANT** Ensure that, when built as executable, it's portable
 
-func makeDirs(ftypes []string) {
-	for _, t := range ftypes {
-		newpath := filepath.Join("fsort", t[1:])
+func makeDirs(fexts []string) {
+	for _, e := range fexts {
+		newpath := filepath.Join("fsort", e[1:])
 		err := os.MkdirAll(newpath, os.ModePerm)
 
-		if err != nil {
-			fmt.Println("**ERROR**: Could not create directory", newpath)
-		}
+		if err != nil {	log.Fatal(e) }
 
-		fmt.Println("Successfully created directory", newpath)
+		log.Println("Successfully created directory", newpath)
 	}
-}
-
-func parseDir() {
-	dir := make(map[string][]string)
-
-	ext := []string{".pdf", ".png", ".jpg"} // slice despite fixed length since CLI will come later
-	makeDirs(ext)
-
- 	for _, e := range ext {
-		// init map, sort by extension
-		/*
-		CLI: know what extensions exist
-		for extension in ext_list:
-			map[extension] = findType(extension)
-		*/
-		dir[e] = findFiles(e)
- 	}
-	
-	fmt.Println(dir)
 }
 
 func findFiles(ext string) []string {
  	res := make([]string, 0)
  
-	filepath.WalkDir("./testfiles", func(s string, d fs.DirEntry, e error) error {
+	filepath.WalkDir("./", func(s string, d fs.DirEntry, e error) error {
 		if e != nil { return e }
 		if filepath.Ext(d.Name()) == ext {
 			res = append(res, s)
@@ -60,6 +38,30 @@ func findFiles(ext string) []string {
 	return res
 }
 
+func sortFiles() {
+	dir := make(map[string][]string)
+
+	ext := []string{".pdf", ".png", ".jpg"} // slice despite fixed length since CLI will come later
+	makeDirs(ext)
+
+ 	for _, e := range ext {
+		dir[e] = findFiles(e)
+ 	}
+	
+	// fmt.Println(dir)
+	for e, farr := range dir {
+		newdir := filepath.Join("fsort", e[1:])
+		log.Println(newdir)
+
+		for _, f := range farr {
+			e := os.Rename(f, filepath.Join(newdir, f))
+			if e != nil {
+				log.Fatal(e)
+			}
+		}
+	}
+}
+
 func main() {
-	parseDir()
+	sortFiles()
 }
